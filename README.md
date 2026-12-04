@@ -4,7 +4,10 @@ A little grey pixel cat who lives on your desktop.
 
 ## In memory of Roy 🤍
 
-I made this in memory of **Roy**, my cat. We lived together as family for 10 years, until Roy fell ill and went to heaven.
+I made this in loving memory of Roy, my beloved cat.
+We were a family for 10 wonderful years, until Roy became ill and crossed the rainbow bridge.
+May you rest peacefully, surrounded by happiness and love.
+I miss you, Roy.
 
 ![Roy's poses](docs/roy-poses.png)
 
