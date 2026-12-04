@@ -247,6 +247,19 @@ def centered(grid):
     return [["."] * pad + row[:WIDTH - pad] for row in grid]
 
 
+def runs(grid):
+    """(x, y, length, color key) for each same-colored stretch of a row."""
+    found = []
+    for y, row in enumerate(grid):
+        start = 0
+        for x in range(1, len(row) + 1):
+            if x == len(row) or row[x] != row[start]:
+                if row[start] != ".":
+                    found.append((start, y, x - start, row[start]))
+                start = x
+    return found
+
+
 def frames():
     return {
         "sit": [centered(g) for g in [sit()]],

@@ -7,6 +7,8 @@ from ctypes import c_bool, c_double, c_int, c_long, c_uint32, c_void_p
 from pathlib import Path
 
 MENU_EVENTS = ("<Button-2>", "<Button-3>", "<Control-Button-1>")
+# Tk 8.6 leaves canvas images blank in a see-through window, but draws rectangles
+IMAGES_SHOW = False
 
 
 def _load(name):

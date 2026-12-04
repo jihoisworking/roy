@@ -5,7 +5,7 @@ import tkinter as tk
 from pathlib import Path
 
 from behavior import Cat, pick_screen, visible_ledges
-from sprites import PALETTE, SIZE, WIDTH, frames
+from sprites import PALETTE, SIZE, WIDTH, frames, runs
 
 if sys.platform == "darwin":
     import macos as desktop
@@ -82,10 +82,15 @@ class App:
         self.height = round((SIZE + HEADROOM) * self.scale)
         self.canvas.config(width=self.width, height=self.height)
         self.canvas.coords(self.sprite, 0, self.height - round(SIZE * self.scale))
-        self.images = {(name, i, side): self._image(grid if side == 1 else [r[::-1] for r in grid])
-                       for name, grid_list in frames().items()
-                       for i, grid in enumerate(grid_list)
-                       for side in (1, -1)}
+        grids = {(name, i, side): grid if side == 1 else [r[::-1] for r in grid]
+                 for name, grid_list in frames().items()
+                 for i, grid in enumerate(grid_list)
+                 for side in (1, -1)}
+        if desktop.IMAGES_SHOW:
+            self.images = {key: self._image(grid) for key, grid in grids.items()}
+        else:
+            self.runs = {key: runs(grid) for key, grid in grids.items()}
+        self.shown = None  # forces the rectangles to be redrawn
         self.cat.speed = 10 * self.scale  # an unhurried stroll
         self.use_screen(self.screen)
 
@@ -159,7 +164,11 @@ class App:
         cat = self.cat
         name, index = cat.picture()
         side = cat.direction if name in ("walk", "wiggle") else 1
-        self.canvas.itemconfig(self.sprite, image=self.images[name, index, side])
+        if desktop.IMAGES_SHOW:
+            self.canvas.itemconfig(self.sprite, image=self.images[name, index, side])
+        elif self.shown != (name, index, side):
+            self.shown = (name, index, side)
+            self._paint(self.runs[self.shown])
         self.canvas.delete("heart")
         if cat.state == "purr":
             rise = cat.age * 4
@@ -169,6 +178,15 @@ class App:
         x = int(cat.x - self.width / 2)
         y = max(self.top, int(cat.y - self.height))
         self.root.geometry(f"{self.width}x{self.height}+{x}+{y}")
+
+    def _paint(self, strips):
+        """Draw the pose out of rectangles, where images do not show."""
+        s, top = self.scale, self.height - round(SIZE * self.scale)
+        self.canvas.delete("cat")
+        for x, y, length, key in strips:
+            self.canvas.create_rectangle(round(x * s), top + round(y * s),
+                                         round((x + length) * s), top + round((y + 1) * s),
+                                         fill=PALETTE[key], width=0, tags="cat")
 
     def _heart(self, column, row):
         s = self.scale

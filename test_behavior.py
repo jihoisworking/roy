@@ -2,7 +2,7 @@ import random
 import unittest
 
 from behavior import Cat, Ledge, pick_screen, visible_ledges
-from sprites import frames
+from sprites import frames, runs
 
 
 def make(seed=1):
@@ -222,6 +222,16 @@ class ScreenTest(unittest.TestCase):
     def test_picks_the_nearest_one_for_a_point_between_screens(self):
         self.assertEqual(pick_screen([self.MAIN, self.LEFT], -60, 80), self.LEFT)   # 20 below vs 60 aside
         self.assertEqual(pick_screen([self.MAIN, self.LEFT], 5000, 500), self.MAIN)
+
+
+class RunsTest(unittest.TestCase):
+    def test_runs_cover_exactly_the_opaque_pixels(self):
+        for grids in frames().values():
+            for grid in grids:
+                painted = [["."] * len(row) for row in grid]
+                for x, y, length, key in runs(grid):
+                    painted[y][x:x + length] = [key] * length
+                self.assertEqual(painted, grid)
 
 
 class VisibleLedgeTest(unittest.TestCase):

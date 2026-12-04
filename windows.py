@@ -35,6 +35,7 @@ DESKTOP_CLASSES = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWn
 
 
 MENU_EVENTS = ("<Button-3>",)
+IMAGES_SHOW = True  # canvas images render in the see-through window
 
 
 def already_running():
