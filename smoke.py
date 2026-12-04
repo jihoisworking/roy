@@ -9,8 +9,8 @@ import roy
 
 # another program's window, which Roy should be able to find
 OTHER = (
-    "import tkinter as tk; r = tk.Tk(); r.title('shelf'); r.geometry('400x200+200+300');"
-    "r.attributes('-topmost', True); r.after(20000, r.destroy); r.mainloop()"
+    "import sys, tkinter as tk; r = tk.Tk(); r.title('shelf'); r.geometry('400x200+200+300');"
+    "r.attributes('-topmost', sys.platform == 'win32'); r.lift(); r.after(20000, r.destroy); r.mainloop()"
 )
 
 roy.desktop.before_tk()
