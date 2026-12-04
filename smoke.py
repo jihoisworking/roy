@@ -1,17 +1,31 @@
 """Start Roy for real, walk through every state, and fail on any error."""
+import subprocess
 import sys
+import time
 import tkinter as tk
 import types
 
 import roy
 
-root = tk.Tk() if roy.desktop.before_tk() is None else None
+# another program's window, which Roy should be able to find
+OTHER = (
+    "import tkinter as tk; r = tk.Tk(); r.title('shelf'); r.geometry('400x200+200+300');"
+    "r.attributes('-topmost', True); r.after(20000, r.destroy); r.mainloop()"
+)
+
+roy.desktop.before_tk()
+other = subprocess.Popen([sys.executable, "-c", OTHER])
+time.sleep(4)
+root = tk.Tk()
 errors = []
 root.report_callback_exception = lambda kind, error, trace: errors.append(repr(error))
 app = roy.App(root)
 cat = app.cat
 print("work area", roy.desktop.work_area(root))
-print("windows found", len(roy.desktop.windows()))
+found = roy.desktop.windows()
+print("windows found", len(found), [w[1:] for w in found])
+shelf_seen = any(380 <= right - left <= 440 for _, left, top, right, bottom, _ in found)
+print("other window seen", shelf_seen)
 
 
 def step(states):
@@ -30,4 +44,5 @@ def step(states):
 root.after(500, step, ["walk", "sit", "wrap", "groom", "yawn", "stretch", "wiggle", "sleep", "purr"])
 root.mainloop()
 print("errors", errors)
-sys.exit(1 if errors or cat.y != cat.floor else 0)
+other.terminate()
+sys.exit(1 if errors or not shelf_seen else 0)
