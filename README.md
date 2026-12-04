@@ -1,0 +1,74 @@
+# Roy 🐈‍⬛
+
+A little grey pixel cat who lives on your desktop.
+
+## In memory of Roy 🤍
+
+I made this in memory of **Roy**, my cat. We lived together as family for 10 years, until Roy fell ill and went to heaven.
+
+![Roy's poses](docs/roy-poses.png)
+
+## Download
+
+Get the zip for your system from [**Releases**](https://github.com/jihoisworking/roy/releases).
+
+Both need [Python 3](https://www.python.org/downloads/). No extra packages are required.
+
+### Windows
+
+1. Install Python and check **Add python.exe to PATH** during setup.
+2. Unzip `roy-windows.zip`.
+3. Double-click `start.bat`.
+
+### macOS (beta)
+
+> The macOS version has only been checked by automated runs on GitHub's macOS machines. It has not been tried by a person on a real Mac, so transparency, dragging and the menu may misbehave. Please [open an issue](https://github.com/jihoisworking/roy/issues) if something looks wrong.
+
+1. Install Python from python.org (it includes Tk). With Homebrew Python you also need `python-tk`.
+2. Unzip `roy-macos.zip`.
+3. Right-click `start.command` and choose **Open**. If macOS still blocks it, allow it under **System Settings → Privacy & Security**.
+
+## Life with Roy
+
+| You | Roy |
+|---|---|
+| Leave Roy alone | Mostly rests in one pose for a long while. Sits, wraps up in the tail, licks a paw and washes, yawns, stretches, and now and then takes a stroll |
+| Wait 3 to 5 minutes | Curls up for a nap of a few minutes |
+| Click | Closes both eyes and sends hearts |
+| Drag | Dangles, then drops when you let go |
+| Drop onto a window | Sits on its top edge, walks and naps there, and rides along when you move it |
+| Now and then, by itself | Stares at a window above, wiggles, and leaps up |
+| Right-click | Take a nap / Wake up, Size (Small / Medium / Large), Jump onto windows on or off, Send home (quit) |
+
+## Good to know
+
+- Roy stays on the main screen, on the taskbar or Dock edge and on window tops.
+- At the end of a window Roy turns back, or sometimes hops down. Closing, minimizing or covering the window makes Roy fall.
+- Maximized windows cannot be climbed, and Roy does not try jumps that are too high or too far.
+- On Windows, clicks pass through the empty space around Roy. On macOS they may not.
+- Only the **positions** of other windows are read, never their contents.
+- Nothing is sent over the internet. Only the chosen size and the jump setting are remembered, in small files in your home folder (`.roy_size`, `.roy_no_jump`; macOS also uses `.roy.lock`).
+- Roy does not start automatically with your computer.
+
+## Code
+
+| File | What it does |
+|---|---|
+| `roy.py` | The see-through window and the mouse |
+| `behavior.py` | What Roy does and when |
+| `sprites.py` | The pixel art, drawn from simple shapes |
+| `windows.py`, `macos.py` | Everything specific to each system |
+
+```
+python -m unittest test_behavior   # behavior tests
+python smoke.py                    # start Roy and walk through every state
+python preview.py docs/roy-poses.png
+```
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+Made by [jihoisworking](https://github.com/jihoisworking) · crib #4
