@@ -1,0 +1,44 @@
+name: build macOS app
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to attach the apps to
+        required: true
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: apple-silicon
+          - os: macos-15-intel
+            arch: intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyinstaller==6.22.3
+      - run: python make_icon.py build && iconutil -c icns build/roy.iconset -o build/roy.icns
+      - run: >
+          pyinstaller --noconfirm --windowed --name Roy --icon "$PWD/build/roy.icns"
+          --workpath build/work --specpath build --distpath dist roy.py
+      - name: Check that the app starts and stays up
+        run: |
+          dist/Roy.app/Contents/MacOS/Roy > run.log 2>&1 &
+          pid=$!
+          sleep 15
+          cat run.log
+          kill -0 $pid
+          kill $pid
+          ! grep -q Traceback run.log
+      - run: ditto -c -k --keepParent dist/Roy.app Roy-macos-${{ matrix.arch }}.zip
+      - run: gh release upload "$TAG" Roy-macos-${{ matrix.arch }}.zip --clobber
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}

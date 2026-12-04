@@ -1,2 +1,5 @@
 __pycache__/
 docs/superpowers/
+build/
+dist/
+*.spec

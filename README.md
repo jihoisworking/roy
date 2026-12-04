@@ -10,23 +10,23 @@ I made this in memory of **Roy**, my cat. We lived together as family for 10 yea
 
 ## Download
 
-Get the zip for your system from [**Releases**](https://github.com/jihoisworking/roy/releases).
-
-Both need [Python 3](https://www.python.org/downloads/). No extra packages are required.
+No Python needed. Pick your file from [**Releases**](https://github.com/jihoisworking/roy/releases).
 
 ### Windows
 
-1. Install Python and check **Add python.exe to PATH** during setup.
-2. Unzip `roy-windows.zip`.
-3. Double-click `start.bat`.
+1. Download `Roy.exe` and double-click it.
+2. The app is not code-signed, so Windows may say **Windows protected your PC**. Click **More info → Run anyway**. Some antivirus programs also flag apps packed this way by mistake.
 
 ### macOS (beta)
 
 > The macOS version has only been checked by automated runs on GitHub's macOS machines. It has not been tried by a person on a real Mac, so transparency, dragging and the menu may misbehave. Please [open an issue](https://github.com/jihoisworking/roy/issues) if something looks wrong.
 
-1. Install Python from python.org (it includes Tk). With Homebrew Python you also need `python-tk`.
-2. Unzip `roy-macos.zip`.
-3. Right-click `start.command` and choose **Open**. If macOS still blocks it, allow it under **System Settings → Privacy & Security**.
+1. Download `Roy-macos-apple-silicon.zip` (M1 or later) or `Roy-macos-intel.zip`, and unzip it.
+2. Open `Roy.app`. It is not notarized, so macOS blocks it the first time: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+
+### Run from source
+
+With [Python 3](https://www.python.org/downloads/) installed, download this repository and double-click `start.bat` (Windows) or `start.command` (macOS). No extra packages are required.
 
 ## Life with Roy
 
@@ -63,6 +63,8 @@ Both need [Python 3](https://www.python.org/downloads/). No extra packages are r
 python -m unittest test_behavior   # behavior tests
 python smoke.py                    # start Roy and walk through every state
 python preview.py docs/roy-poses.png
+python make_icon.py build         # app icons
+pyinstaller --onefile --windowed --name Roy --icon "%CD%\build\roy.ico" --specpath build roy.py   # Windows app
 ```
 
 ## License
