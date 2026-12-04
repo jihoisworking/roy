@@ -115,8 +115,8 @@ def windows():
     try:
         for i in range(cf.CFArrayGetCount(infos)):
             info = cf.CFArrayGetValueAtIndex(infos, i)
-            # layer 0 is where ordinary app windows live
-            if (_number(info, "kCGWindowLayer") != 0
+            # 0 is where ordinary app windows live, 3 is "always on top" ones
+            if (_number(info, "kCGWindowLayer") not in (0, 3)
                     or _number(info, "kCGWindowOwnerPID") == os.getpid()
                     or _number(info, "kCGWindowAlpha") == 0):
                 continue
