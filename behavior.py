@@ -37,6 +37,15 @@ def visible_ledges(windows, screen_left, screen_right, min_top):
     return ledges
 
 
+def pick_screen(screens, x, y):
+    """The (monitor, work area) pair under the point, or the nearest one."""
+    def distance(screen):
+        left, top, right, bottom = screen[0]
+        return max(left - x, 0, x - right + 1) ** 2 + max(top - y, 0, y - bottom + 1) ** 2
+
+    return min(screens, key=distance)
+
+
 class Cat:
     def __init__(self, left, right, floor, speed, rng=None):
         self.left, self.right, self.floor, self.speed = left, right, floor, speed

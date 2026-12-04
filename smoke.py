@@ -21,7 +21,7 @@ errors = []
 root.report_callback_exception = lambda kind, error, trace: errors.append(repr(error))
 app = roy.App(root)
 cat = app.cat
-print("work area", roy.desktop.work_area(root))
+print("screens", roy.desktop.screens())
 found = roy.desktop.windows()
 print("windows found", len(found), [w[1:] for w in found])
 shelf_seen = any(380 <= right - left <= 440 for _, left, top, right, bottom, _ in found)

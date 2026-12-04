@@ -12,6 +12,17 @@ for name in ("IsWindowVisible", "IsIconic", "IsZoomed", "GetWindowTextLengthW"):
     getattr(user32, name).argtypes = [wintypes.HWND]
 user32.GetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+MonitorProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HMONITOR, wintypes.HDC,
+                                 ctypes.POINTER(wintypes.RECT), wintypes.LPARAM)
+
+
+class MonitorInfo(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
+                ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+
+
+user32.EnumDisplayMonitors.argtypes = [wintypes.HDC, ctypes.c_void_p, MonitorProc, wintypes.LPARAM]
+user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(MonitorInfo)]
 user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
 dwmapi.DwmGetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD,
                                          ctypes.c_void_p, wintypes.DWORD]
@@ -34,7 +45,8 @@ def already_running():
 
 def before_tk():
     try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(1)  # keep pixels crisp
+        # 2 = per monitor: real pixel positions even when screens are scaled differently
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
     except (AttributeError, OSError):
         pass
 
@@ -50,11 +62,20 @@ def ui_scale(root):
     return root.winfo_fpixels("1i") / 96
 
 
-def work_area(root):
-    """The primary screen without the taskbar."""
-    rect = wintypes.RECT()
-    user32.SystemParametersInfoW(0x30, 0, ctypes.byref(rect), 0)
-    return rect.left, rect.top, rect.right, rect.bottom
+def screens():
+    """(monitor, work area without the taskbar) for each screen, primary first."""
+    found = []
+
+    def visit(monitor, _dc, _rect, _):
+        info = MonitorInfo(cbSize=ctypes.sizeof(MonitorInfo))
+        if user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+            pair = tuple((r.left, r.top, r.right, r.bottom)
+                         for r in (info.rcMonitor, info.rcWork))
+            found.insert(0 if info.dwFlags & 1 else len(found), pair)
+        return True
+
+    user32.EnumDisplayMonitors(None, None, MonitorProc(visit), 0)
+    return found
 
 
 def _usable(hwnd):

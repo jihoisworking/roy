@@ -91,16 +91,21 @@ def ui_scale(root):
     return 1.0  # macOS already works in points and handles Retina itself
 
 
-def work_area(root):
-    """The main screen without the menu bar and the Dock, top-left origin."""
-    screens = _send(objc.objc_getClass(b"NSScreen"), b"screens")
-    main = _send(screens, b"objectAtIndex:", c_void_p, (c_long, 0))
-    full = _send(main, b"frame", Rect)
-    visible = _send(main, b"visibleFrame", Rect)
-    # AppKit measures from the bottom of the screen, Tk from the top
-    top = full.height - (visible.y + visible.height)
-    return (int(visible.x), int(top),
-            int(visible.x + visible.width), int(full.height - visible.y))
+def screens():
+    """(monitor, work area without menu bar and Dock) for each, main first."""
+    array = _send(objc.objc_getClass(b"NSScreen"), b"screens")
+    found, height = [], None
+    for i in range(_send(array, b"count", c_long)):
+        screen = _send(array, b"objectAtIndex:", c_void_p, (c_long, i))
+        full = _send(screen, b"frame", Rect)
+        height = height or full.height  # the first screen anchors both systems
+        pair = []
+        for r in (full, _send(screen, b"visibleFrame", Rect)):
+            # AppKit measures upwards from the main screen's bottom, Tk downwards
+            top = height - (r.y + r.height)
+            pair.append((int(r.x), int(top), int(r.x + r.width), int(top + r.height)))
+        found.append(tuple(pair))
+    return found
 
 
 def windows():

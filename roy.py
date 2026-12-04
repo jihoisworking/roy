@@ -4,7 +4,7 @@ import time
 import tkinter as tk
 from pathlib import Path
 
-from behavior import Cat, visible_ledges
+from behavior import Cat, pick_screen, visible_ledges
 from sprites import PALETTE, SIZE, WIDTH, frames
 
 if sys.platform == "darwin":
@@ -49,10 +49,12 @@ class App:
         self.canvas.pack()
         self.sprite = self.canvas.create_image(0, 0, anchor="nw")
 
-        left, self.top, right, bottom = desktop.work_area(root)
-        self.screen = (left, right)
+        self.screens = desktop.screens()
+        self.screen = self.screens[0]
+        left, self.top, right, bottom = self.screen[1]
         # cat.x is the middle of the window, cat.y its bottom edge
         self.cat = Cat(left, right, bottom, speed=0)
+        self.scans = 0
         self.size = tk.IntVar(value=load_size())
         self.cat.jumps = not NO_JUMP_FILE.exists()
         self.jumps = tk.BooleanVar(value=self.cat.jumps)
@@ -84,11 +86,29 @@ class App:
                        for name, grid_list in frames().items()
                        for i, grid in enumerate(grid_list)
                        for side in (1, -1)}
+        self.cat.speed = 10 * self.scale  # an unhurried stroll
+        self.use_screen(self.screen)
+
+    def use_screen(self, screen):
+        """Keep Roy within this screen's work area."""
+        self.screen = screen
+        left, self.top, right, bottom = screen[1]
         cat = self.cat
-        cat.left = self.screen[0] + self.width // 2
-        cat.right = self.screen[1] - self.width // 2
+        cat.left, cat.right, cat.floor = left + self.width // 2, right - self.width // 2, bottom
         cat.x = max(cat.left, min(cat.right, cat.x))
-        cat.speed = 10 * self.scale  # an unhurried stroll
+
+    def check_screens(self):
+        """Follow monitors being plugged in, pulled out or rearranged."""
+        screens = desktop.screens()
+        if not screens or screens == self.screens:
+            return
+        self.screens = screens
+        # same monitor if it is still there, otherwise back to the primary one
+        screen = next((s for s in screens if s[0] == self.screen[0]), screens[0])
+        self.use_screen(screen)
+        if not self.dragging:
+            self.cat.perch, self.cat.y = None, self.cat.floor
+            self.cat.enter("sit", 2)
 
     def change_size(self):
         save_size(self.size.get())
@@ -122,11 +142,18 @@ class App:
         self.root.after(50, self.loop)
 
     def watch_windows(self):
-        """Keep track of the window tops Roy can sit on."""
-        left, right = self.screen
-        headroom = self.top + round(SIZE * self.scale)
-        self.cat.set_ledges(visible_ledges(desktop.windows(), left, right, headroom))
+        self.scans += 1
+        if self.scans % 20 == 0:  # every couple of seconds
+            self.check_screens()
+        self.watch_once()
         self.root.after(100, self.watch_windows)
+
+    def watch_once(self):
+        """Keep track of the window tops Roy can sit on."""
+        left, _, right, bottom = self.screen[1]
+        headroom = self.top + round(SIZE * self.scale)
+        ledges = visible_ledges(desktop.windows(), left, right, headroom)
+        self.cat.set_ledges([ledge for ledge in ledges if ledge.top < bottom])
 
     def draw(self):
         cat = self.cat
@@ -164,6 +191,10 @@ class App:
         if abs(event.x_root - start_x) + abs(event.y_root - start_y) > 5:
             self.dragging = True
         if self.dragging:
+            screen = pick_screen(self.screens, event.x_root, event.y_root)
+            if screen != self.screen:
+                self.use_screen(screen)
+                self.watch_once()
             self.cat.drag(event.x_root - off_x, event.y_root - off_y)
             self.draw()
 

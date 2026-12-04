@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from behavior import Cat, Ledge, visible_ledges
+from behavior import Cat, Ledge, pick_screen, visible_ledges
 from sprites import frames
 
 
@@ -207,6 +207,21 @@ class JumpTest(unittest.TestCase):
             cat.awake_limit = float("inf")
             cat.set_ledges([Ledge(1, 0, 0, 800, 300)])
             self.assertEqual("wiggle" in run(cat, 1800), enabled)
+
+
+class ScreenTest(unittest.TestCase):
+    # (monitor rectangle, work area), primary first
+    MAIN = ((0, 0, 1920, 1080), (0, 0, 1920, 1032))
+    LEFT = ((-1280, 100, 0, 1124), (-1280, 100, 0, 1084))
+
+    def test_picks_the_monitor_under_the_point(self):
+        both = [self.MAIN, self.LEFT]
+        self.assertEqual(pick_screen(both, 500, 500), self.MAIN)
+        self.assertEqual(pick_screen(both, -500, 500), self.LEFT)
+
+    def test_picks_the_nearest_one_for_a_point_between_screens(self):
+        self.assertEqual(pick_screen([self.MAIN, self.LEFT], -60, 80), self.LEFT)   # 20 below vs 60 aside
+        self.assertEqual(pick_screen([self.MAIN, self.LEFT], 5000, 500), self.MAIN)
 
 
 class VisibleLedgeTest(unittest.TestCase):

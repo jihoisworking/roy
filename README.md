@@ -42,7 +42,7 @@ With [Python 3](https://www.python.org/downloads/) installed, download this repo
 
 ## Good to know
 
-- Roy stays on the main screen, on the taskbar or Dock edge and on window tops.
+- Roy stays on the taskbar or Dock edge and on window tops. With several monitors, drag Roy to move to another one.
 - At the end of a window Roy turns back, or sometimes hops down. Closing, minimizing or covering the window makes Roy fall.
 - Maximized windows cannot be climbed, and Roy does not try jumps that are too high or too far.
 - On Windows, clicks pass through the empty space around Roy. On macOS they may not.
